@@ -40,19 +40,20 @@ def classify_nearest_color(rgb_pixel):
             chosen = name
     return chosen
 
+sct = mss.mss()
+monitor = sct.monitors[1]
+
 def analyze_colors():
     """색상 분석 및 클릭 실행"""
-    print("색상 분석을 시작합니다...")
+    print("색상 분석을 시작ㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱ합니다...")
 
-    with mss.mss() as sct:
-        monitor = sct.monitors[1]
-        screenshot = sct.grab(monitor)
+    screenshot = sct.grab(monitor)
 
-        # BGRA를 RGB로 변환
-        img_array = np.frombuffer(screenshot.bgra, dtype=np.uint8).reshape(screenshot.height, screenshot.width, 4)
-        img_array = img_array[:, :, :3][:, :, ::-1]  # BGR → RGB
+    # BGRA를 RGB로 변환
+    img_array = np.frombuffer(screenshot.bgra, dtype=np.uint8).reshape(screenshot.height, screenshot.width, 4)
+    img_array = img_array[:, :, :3][:, :, ::-1]  # BGR → RGB
 
-        img = Image.fromarray(img_array)
+    img = Image.fromarray(img_array)
 
     img = np.array(img)
     print(f"이미지 크기: {img.shape}")
@@ -77,24 +78,16 @@ def analyze_colors():
         pyautogui.click(button_x, button_y)
         time.sleep(0.1)
 
-
+    pyautogui.click(814, 418)
 
 def on_key_press(event):
     """키보드 이벤트 핸들러"""
     global running
 
-    # 다양한 키 입력 방식 시도
-    if event.name in ['r', 'R']:
-        analyze_colors()
-    elif event.name in ['q', 'Q']:
-        print("프로그램을 종료합니다.")
-        running = False
-        keyboard.unhook_all()
-    elif hasattr(event, 'scan_code'):
-        # 스캔 코드로도 확인
-        if event.scan_code == 19:  # R 키의 일반적인 스캔 코드
+    if hasattr(event, 'scan_code'):
+        if event.scan_code == 15:  # 15번 키 → 실행
             analyze_colors()
-        elif event.scan_code == 16:  # Q 키의 일반적인 스캔 코드
+        elif event.scan_code == 12:  # 12번 키 → 종료
             print("프로그램을 종료합니다.")
             running = False
             keyboard.unhook_all()
