@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 from PIL import ImageGrab, Image
 import mss
+import keyboard
 
 y_bowl = 305
 bowl_coordinates = [
@@ -39,7 +40,10 @@ def classify_nearest_color(rgb_pixel):
             chosen = name
     return chosen
 
-def main():
+def analyze_colors():
+    """색상 분석 및 클릭 실행"""
+    print("색상 분석을 시작합니다...")
+
     with mss.mss() as sct:
         monitor = sct.monitors[1]
         screenshot = sct.grab(monitor)
@@ -49,7 +53,6 @@ def main():
         img_array = img_array[:, :, :3][:, :, ::-1]  # BGR → RGB
 
         img = Image.fromarray(img_array)
-        print(f"캡처된 이미지 크기: {img.size}")
 
     img = np.array(img)
     print(f"이미지 크기: {img.shape}")
@@ -63,6 +66,9 @@ def main():
         sequence.append(color_name)
         print(f"그릇 {i+1} 색상 분류 결과: {color_name}")
 
+    pyautogui.click(82, y_bowl)
+    time.sleep(0.1)
+
     print(f"\n최종 색상 순서: {sequence}")
     for color_name in sequence:
         print(f"클릭할 색상: {color_name}")
@@ -70,7 +76,53 @@ def main():
         print(f"클릭할 버튼 좌표: {button_x}, {button_y}")
         pyautogui.click(button_x, button_y)
         time.sleep(0.1)
-            
+
+
+
+def on_key_press(event):
+    """키보드 이벤트 핸들러"""
+    global running
+
+    # 다양한 키 입력 방식 시도
+    if event.name in ['r', 'R']:
+        analyze_colors()
+    elif event.name in ['q', 'Q']:
+        print("프로그램을 종료합니다.")
+        running = False
+        keyboard.unhook_all()
+    elif hasattr(event, 'scan_code'):
+        # 스캔 코드로도 확인
+        if event.scan_code == 19:  # R 키의 일반적인 스캔 코드
+            analyze_colors()
+        elif event.scan_code == 16:  # Q 키의 일반적인 스캔 코드
+            print("프로그램을 종료합니다.")
+            running = False
+            keyboard.unhook_all()
+
+
+def main():
+    """글로벌 키보드 이벤트 기반 프로그램"""
+    global running
+    running = True
+
+    print("글로벌 키보드 이벤트 기반 색상 분석 프로그램 시작")
+    print("사용법:")
+    print("  'R' 키: 색상 분석 실행")
+    print("  'Q' 키: 프로그램 종료")
+    print("프로그램이 실행 중입니다...")
+
+    # 키보드 이벤트 리스너 등록
+    keyboard.on_press(on_key_press)
+
+    # 프로그램이 종료될 때까지 대기
+    while running:
+        try:
+            time.sleep(0.1)
+        except KeyboardInterrupt:
+            break
+
+    print("프로그램이 종료되었습니다.")
+
 
 if __name__ == "__main__":
     main()
