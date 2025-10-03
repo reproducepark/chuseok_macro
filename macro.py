@@ -4,7 +4,6 @@ import cv2
 import numpy as np
 from PIL import ImageGrab, Image
 import mss
-import keyboard
 
 y_bowl = 305
 bowl_coordinates = [
@@ -45,7 +44,7 @@ monitor = sct.monitors[1]
 
 def analyze_colors():
     """색상 분석 및 클릭 실행"""
-    print("색상 분석을 시작ㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱㄱ합니다...")
+    print("색상 분석을 시작합니다...")
 
     screenshot = sct.grab(monitor)
 
@@ -76,43 +75,35 @@ def analyze_colors():
         button_x, button_y = button_coordinates[color_name]
         print(f"클릭할 버튼 좌표: {button_x}, {button_y}")
         pyautogui.click(button_x, button_y)
-        time.sleep(0.1)
 
-    pyautogui.click(814, 418)
-
-def on_key_press(event):
-    """키보드 이벤트 핸들러"""
-    global running
-
-    if hasattr(event, 'scan_code'):
-        if event.scan_code == 15:  # 15번 키 → 실행
-            analyze_colors()
-        elif event.scan_code == 12:  # 12번 키 → 종료
-            print("프로그램을 종료합니다.")
-            running = False
-            keyboard.unhook_all()
-
+    time.sleep(0.05)
+    pyautogui.click(855, 845)
 
 def main():
-    """글로벌 키보드 이벤트 기반 프로그램"""
-    global running
-    running = True
-
-    print("글로벌 키보드 이벤트 기반 색상 분석 프로그램 시작")
+    """콘솔 입력 기반 색상 분석 프로그램"""
+    print("색상 분석 프로그램 시작")
     print("사용법:")
-    print("  'R' 키: 색상 분석 실행")
-    print("  'Q' 키: 프로그램 종료")
-    print("프로그램이 실행 중입니다...")
+    print("  'r' 또는 'R': 색상 분석 실행")
+    print("  'q' 또는 'Q': 프로그램 종료")
+    print()
 
-    # 키보드 이벤트 리스너 등록
-    keyboard.on_press(on_key_press)
-
-    # 프로그램이 종료될 때까지 대기
-    while running:
+    while True:
         try:
-            time.sleep(0.1)
+            user_input = input("명령을 입력하세요 (r: 분석, q: 종료): ").strip().lower()
+
+            if user_input != 'q':
+                analyze_colors()
+                print()
+            elif user_input == 'q':
+                print("프로그램을 종료합니다.")
+                break
+
         except KeyboardInterrupt:
+            print("\n프로그램을 종료합니다.")
             break
+        except Exception as e:
+            print(f"오류가 발생했습니다: {e}")
+            print()
 
     print("프로그램이 종료되었습니다.")
 
